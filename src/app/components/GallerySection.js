@@ -2,26 +2,20 @@
 
 import { motion } from "framer-motion";
 import { useInView } from "framer-motion";
-import { useRef } from "react";
+import { useRef, useState } from "react";
+import Image from "next/image";
 import { galleryPhotos } from "../data/content";
-
-// ===================================
-// 📸 PHOTO GALLERY — Polaroid scrapbook memories
-// ===================================
 
 function PolaroidCard({ photo, index }) {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: "-30px" });
+  const [imgError, setImgError] = useState(false);
 
   return (
     <motion.div
       ref={ref}
       initial={{ opacity: 0, y: 30, rotate: photo.rotation }}
-      animate={
-        isInView
-          ? { opacity: 1, y: 0, rotate: photo.rotation }
-          : {}
-      }
+      animate={isInView ? { opacity: 1, y: 0, rotate: photo.rotation } : {}}
       transition={{ duration: 0.6, delay: index * 0.1 }}
       whileHover={{
         rotate: 0,
@@ -51,20 +45,20 @@ function PolaroidCard({ photo, index }) {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
+          position: "relative",
         }}
       >
-        {/* 
-          REPLACE: Add your photos to /public/images/ and update the
-          paths in src/app/data/content.js → galleryPhotos array
-        */}
-        <div
-          style={{
-            fontSize: 40,
-            opacity: 0.4,
-          }}
-        >
-          📷
-        </div>
+        {photo.src && !imgError ? (
+          <Image
+            src={photo.src}
+            alt={photo.caption}
+            fill
+            style={{ objectFit: "cover" }}
+            onError={() => setImgError(true)}
+          />
+        ) : (
+          <div style={{ fontSize: 40, opacity: 0.4 }}>📷</div>
+        )}
       </div>
 
       {/* Caption */}
@@ -114,7 +108,6 @@ export default function GallerySection() {
       }}
     >
       <div style={{ maxWidth: 1000, width: "100%", zIndex: 2, position: "relative" }}>
-        {/* Section title */}
         <motion.div
           ref={titleRef}
           initial={{ opacity: 0, y: 30 }}
@@ -137,7 +130,6 @@ export default function GallerySection() {
           </p>
         </motion.div>
 
-        {/* Photo grid */}
         <div
           style={{
             display: "grid",
@@ -152,7 +144,6 @@ export default function GallerySection() {
           ))}
         </div>
 
-        {/* Decorative scrapbook element */}
         <motion.div
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 1 }}

@@ -2,16 +2,14 @@
 
 import { motion } from "framer-motion";
 import { useInView } from "framer-motion";
-import { useRef } from "react";
+import { useRef, useState } from "react";
+import Image from "next/image";
 import { mothers } from "../data/content";
-
-// ===================================
-// 👩 THREE MOTHERS SECTION — Dedicated to Aai, Mummy & Mai
-// ===================================
 
 function MotherCard({ mother, index }) {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: "-50px" });
+  const [imgError, setImgError] = useState(false);
 
   return (
     <motion.div
@@ -27,7 +25,7 @@ function MotherCard({ mother, index }) {
         borderTop: `3px solid ${mother.accent}`,
       }}
     >
-      {/* Photo placeholder */}
+      {/* Photo */}
       <motion.div
         style={{
           width: 130,
@@ -45,22 +43,28 @@ function MotherCard({ mother, index }) {
         whileHover={{ scale: 1.05 }}
         transition={{ duration: 0.4 }}
       >
-        {/* 
-          REPLACE: The photo below. Add your image to /public/images/ 
-          and update the path in src/app/data/content.js
-        */}
-        <div
-          style={{
-            width: "100%",
-            height: "100%",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            fontSize: 48,
-          }}
-        >
-          💐
-        </div>
+        {mother.photo && !imgError ? (
+          <Image
+            src={mother.photo}
+            alt={mother.name}
+            fill
+            style={{ objectFit: "cover" }}
+            onError={() => setImgError(true)}
+          />
+        ) : (
+          <div
+            style={{
+              width: "100%",
+              height: "100%",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              fontSize: 48,
+            }}
+          >
+            💐
+          </div>
+        )}
       </motion.div>
 
       {/* Name */}
@@ -136,7 +140,6 @@ export default function MothersSection() {
       }}
     >
       <div style={{ maxWidth: 1200, width: "100%", zIndex: 2, position: "relative" }}>
-        {/* Section title */}
         <motion.div
           ref={titleRef}
           initial={{ opacity: 0, y: 30 }}
@@ -159,7 +162,6 @@ export default function MothersSection() {
           </p>
         </motion.div>
 
-        {/* Mother cards */}
         <div
           style={{
             display: "flex",
